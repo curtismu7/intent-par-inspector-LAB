@@ -4,6 +4,8 @@ import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
+import HelpDialog from "./help-dialog/HelpDialog.jsx";
+import { HELP_SECTIONS } from "./helpContent";
 import talkMd from "../../docs/talk-track.md?raw";
 import { getCatalog, getInfo, postMode, resetServer, runScenario } from "./lib/api.js";
 import { fromRun } from "./lib/session.js";
@@ -67,6 +69,7 @@ const onNavKey = (e) => {
 /** The app shell (STANDALONE-UI-PATTERNS sections 1-2), the same in every state, loading included: the shell bar first,
     then <main> with the simulation banner as its first child and the return strip right below it. */
 function Frame({ tab, source, menu, children, talkOpen, setTalkOpen, talkSteps }) {
+  const [helpOpen, setHelpOpen] = useState(false);
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
@@ -93,6 +96,7 @@ function Frame({ tab, source, menu, children, talkOpen, setTalkOpen, talkSteps }
         {children}
       </main>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
+      <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/intent-par-inspector-LAB#readme" />
           </>
   );
 }
@@ -158,7 +162,7 @@ function Shell({ catalog, setCatalog, tab, theme, setTheme, present, setPresent,
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: present, onToggle: togglePresent, label: "Present (P)" }}
           talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((v) => !v) }}
-          help={{ href: "https://github.com/curtismu7/intent-par-inspector-LAB#readme" }}
+          help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
           version={LAB_VERSION}
           onReset={resetServerState}
         >
