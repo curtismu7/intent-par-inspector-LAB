@@ -1,5 +1,5 @@
 // Opened from Customer Agent LAB (UC14, UC14b, UC15, UC-LEARN19 route here): the strip and the header Back button show; no
-// scenario or persona is preselected. The banner is itself a role=note here, so the negative case looks for the named strip.
+// scenario or persona is preselected. The negative case looks for the named strip.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import React from "react";
@@ -24,13 +24,13 @@ describe("return link", () => {
     for (const [h, f] of pins) expect(createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex"), f).toBe(h);
   });
 
-  it("?from=customer-agent: banner first, strip right below, header Back in the shell bar", async () => {
+  it("?from=customer-agent: strip first in main, header Back in the shell bar", async () => {
     window.history.replaceState(null, "", "/?from=customer-agent&uc=UC14&vertical=banking");
     render(<App />);
     await screen.findByTestId("top-menu"); // loaded: the loading state shows the same strip, then the loaded shell replaces it
     const note = screen.getByRole("note", NOTE);
     expect(note.textContent).toContain("UC14");
-    expect(screen.getByTestId("banner").nextElementSibling).toBe(note);
+    expect(screen.getByRole("main").firstElementChild).toBe(note);
     expect(document.querySelector(".shell-bar .top-menu button.return-link--header")).not.toBeNull();
     expect(screen.getAllByRole("button", { name: /Back to Customer Agent LAB/ })).toHaveLength(2);
   });

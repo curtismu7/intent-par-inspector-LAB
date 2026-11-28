@@ -19,8 +19,12 @@ import RawTab from "./tabs/RawTab.jsx";
 // Opened from Customer Agent LAB (UC14, UC14b, UC15 and UC-LEARN19 route here): strip + header Back only. No scenario
 // or persona is preselected.
 import ReturnLink from "./return-link/ReturnLink.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 const LAB_VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version || null; } catch { return null; } })();
+
+// Real-or-mock modal: this inspector is mock only (the server answers 409 to Real), so the mode is fixed.
+export const MODE_LINES = { mock: "Mock only: an in-process mock authorization server, no tenant, no outbound network. Every token is issued by the mock with a throwaway key." };
 
 export const TABS = [["request", "Request"], ["server", "Server"], ["token", "Token"], ["diagram", "Diagram"], ["raw", "Raw"]];
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -50,9 +54,13 @@ export default function App() {
   useEffect(() => { if (theme === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { if (present) document.documentElement.dataset.present = "1"; else delete document.documentElement.dataset.present; }, [present]);
 
-  if (loadError) return <Frame tab={tab} talkOpen={talkOpen} setTalkOpen={setTalkOpen} talkSteps={talkSteps}><p className="alert" role="alert">Could not reach the mock server: {loadError}</p></Frame>;
-  if (!catalog) return <Frame tab={tab} talkOpen={talkOpen} setTalkOpen={setTalkOpen} talkSteps={talkSteps}><p className="muted" role="status">Loading the mock authorization server...</p></Frame>;
-  return <Shell catalog={catalog} setCatalog={setCatalog} tab={tab} theme={theme} setTheme={setTheme} present={present} setPresent={setPresent} talkOpen={talkOpen} setTalkOpen={setTalkOpen} talkSteps={talkSteps} />;
+  // One ModeModal at the root, so it is not remounted when the loading shell gives way to the loaded one.
+  const body = loadError
+    ? <Frame tab={tab} talkOpen={talkOpen} setTalkOpen={setTalkOpen} talkSteps={talkSteps}><p className="alert" role="alert">Could not reach the mock server: {loadError}</p></Frame>
+    : !catalog
+      ? <Frame tab={tab} talkOpen={talkOpen} setTalkOpen={setTalkOpen} talkSteps={talkSteps}><p className="muted" role="status">Loading the mock authorization server...</p></Frame>
+      : <Shell catalog={catalog} setCatalog={setCatalog} tab={tab} theme={theme} setTheme={setTheme} present={present} setPresent={setPresent} talkOpen={talkOpen} setTalkOpen={setTalkOpen} talkSteps={talkSteps} />;
+  return <>{body}<ModeModal mode="mock" lines={MODE_LINES} storageKey="ipi-mode" /></>;
 }
 
 const go = (id) => { window.location.hash = `#/${id}`; };
@@ -67,7 +75,7 @@ const onNavKey = (e) => {
 };
 
 /** The app shell (STANDALONE-UI-PATTERNS sections 1-2), the same in every state, loading included: the shell bar first,
-    then <main> with the simulation banner as its first child and the return strip right below it. */
+    then <main> with the return strip as its first child. */
 function Frame({ tab, source, menu, children, talkOpen, setTalkOpen, talkSteps }) {
   const [helpOpen, setHelpOpen] = useState(false);
   return (
@@ -89,9 +97,6 @@ function Frame({ tab, source, menu, children, talkOpen, setTalkOpen, talkSteps }
         {menu}
       </header>
       <main className="page" id="main" tabIndex={-1}>
-        <div className="banner" role="note" data-testid="banner">
-          <strong>Mock only.</strong> This is an in-process mock authorization server: no tenant, no outbound network, every token here is issued by the mock with a throwaway key, and every address is a reserved <code>.invalid</code> name.
-        </div>
         <ReturnLink app="intent-par-inspector" />
         {children}
       </main>

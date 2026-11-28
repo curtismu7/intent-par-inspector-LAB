@@ -21,7 +21,7 @@ const navLink = (name) => within(screen.getByRole("navigation", { name: "Inspect
 const tab = (user, name) => user.click(navLink(name));
 
 describe("shell", () => {
-  it("shows the shell bar, then main with the mock-only banner first, five nav pills, and the persona picker", async () => {
+  it("shows the shell bar, then main with no simulation banner, five nav pills, and the persona picker", async () => {
     await open();
     const bar = document.querySelector("header.shell-bar");
     const main = screen.getByRole("main");
@@ -29,8 +29,8 @@ describe("shell", () => {
     expect(within(bar).getByRole("heading", { level: 1 })).toHaveTextContent("Intent / PAR Inspector");
     expect(within(bar).getByTestId("mode-badge")).toHaveTextContent("Mock");
     expect(within(bar).getByTestId("top-menu")).toBeInTheDocument();
-    expect(main.firstElementChild).toBe(screen.getByTestId("banner"));
-    expect(screen.getByTestId("banner")).toHaveTextContent(/mock only/i);
+    expect(screen.queryByTestId("banner")).toBeNull();
+    expect(main.querySelector(".banner")).toBeNull();
     const nav = screen.getByRole("navigation", { name: "Inspector sections" });
     expect(within(nav).getAllByRole("link").map((t) => t.textContent)).toEqual(["Request", "Server", "Token", "Diagram", "Raw"]);
     expect(navLink("Request")).toHaveAttribute("aria-current", "page");
