@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, within, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App.jsx";
 import { setJsonView } from "../components/JsonPane.jsx";
@@ -15,6 +15,8 @@ async function open() {
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("navigation", { name: "Inspector sections" });
+  // The MOCK modal is open on a fresh session and owns the keyboard (v2): dismiss it, as a person would, before the test drives the page.
+  fireEvent.click(await screen.findByTestId("mode-modal-ok"));
   return user;
 }
 const navLink = (name) => within(screen.getByRole("navigation", { name: "Inspector sections" })).getByRole("link", { name });
