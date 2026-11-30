@@ -21,7 +21,7 @@ export const HELP_SECTIONS = [
   },
   {
     heading: "Mock vs Real honesty",
-    body: "The mode badge in the header is honest about which side you are on, and this lab is mock only: the mode control's own tooltip says it ships its own in-process mock authorization server and has no real side. The banner repeats it on every page: Mock only, no tenant, no outbound network."
+    body: "The mode badge in the header is honest about which side you are on, and this lab is mock only: the mode control's own tooltip says it ships its own in-process mock authorization server and has no real side. The MOCK modal says it when the page opens: Mock only, no tenant, no outbound network."
   },
   {
     heading: "Credentials (all meaningless)",
